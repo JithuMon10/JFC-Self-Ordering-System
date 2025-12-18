@@ -1,0 +1,443 @@
+[
+    {
+        "id": "JFC967933",
+        "orderNumber": "JFC967933",
+        "customerName": "Jithu",
+        "customerPhone": "9497413574",
+        "orderMode": "Dine-In",
+        "paymentMethod": "Cash",
+        "items": [
+            {
+                "name": "2 Veg Crunch Burgers",
+                "quantity": 1,
+                "price": 299
+            },
+            {
+                "name": "2 Chicken Crunch Burgers",
+                "quantity": 1,
+                "price": 399
+            }
+        ],
+        "subtotal": 698,
+        "gst": 125.64,
+        "total": 823.64,
+        "status": "Completed",
+        "createdAt": "2025-09-04T08:38:53+02:00",
+        "completedAt": "2025-09-04 11:47:05"
+    },
+    {
+        "id": "68b93c6882ee5",
+        "customer_name": "Anonymous",
+        "items": [
+            {
+                "name": "Family Feast Bucket",
+                "quantity": 1,
+                "price": 999
+            }
+        ],
+        "status": "Pending",
+        "created_at": "2025-09-04 09:14:48"
+    },
+    {
+        "id": "68b93c95f2ed4",
+        "customer_name": "Anonymous",
+        "items": [
+            {
+                "name": "Family Feast Bucket",
+                "quantity": 1,
+                "price": 999
+            }
+        ],
+        "status": "Pending",
+        "created_at": "2025-09-04 09:15:33"
+    },
+    {
+        "id": "JFC514147",
+        "orderNumber": "JFC514147",
+        "customerName": "Anonymous",
+        "items": [
+            {
+                "name": "5-pc Drumstick Bucket Meal",
+                "quantity": 1,
+                "price": 699
+            }
+        ],
+        "subtotal": 699,
+        "gst": 125.82,
+        "total": 824.8199999999999,
+        "status": "Completed",
+        "createdAt": "2025-09-04T09:22:32+02:00",
+        "completedAt": "2025-09-04 11:47:09"
+    },
+    {
+        "id": "JFC450147",
+        "orderNumber": "JFC450147",
+        "customerName": "sss",
+        "items": [
+            {
+                "name": "5-pc Drumstick Bucket Meal",
+                "quantity": 1,
+                "price": 699
+            },
+            {
+                "name": "Family Feast Bucket",
+                "quantity": 1,
+                "price": 999
+            }
+        ],
+        "subtotal": 1698,
+        "gst": 305.64,
+        "total": 2003.6399999999999,
+        "status": "Completed",
+        "createdAt": "2025-09-04T11:11:16+02:00",
+        "completedAt": "2025-09-04 11:47:16"
+    },
+    {
+        "id": "JFC257511",
+        "orderNumber": "JFC257511",
+        "customerName": "refrfr",
+        "customerPhone": "5858",
+        "orderMode": "Dine-In",
+        "paymentMethod": "Cash",
+        "items": [
+            {
+                "name": "2 Veg Crunch Burgers",
+                "quantity": 1,
+                "price": 299
+            }
+        ],
+        "subtotal": 299,
+        "gst": 53.82,
+        "total": 352.82,
+        "status": "Completed",
+        "createdAt": "2025-09-04 11:13:41",
+        "completedAt": "2025-09-04 11:47:18"
+    },
+    {
+        "id": "JFC969087",
+        "orderNumber": "JFC969087",
+        "customerName": "Jithu",
+        "customerPhone": "55555555555",
+        "orderMode": "Dine-In",
+        "paymentMethod": "Cash",
+        "items": [
+            {
+                "name": "Family Feast Bucket",
+                "quantity": 1,
+                "price": 999
+            }
+        ],
+        "subtotal": 999,
+        "gst": 179.82,
+        "total": 1178.82,
+        "status": "Completed",
+        "createdAt": "2025-09-04 11:51:46",
+        "completedAt": "2025-09-04 12:43:51"
+    },
+    {
+        "id": "JFC363277",
+        "orderNumber": "JFC363277",
+        "customerName": "Jithu",
+        "customerPhone": "33333333",
+        "orderMode": "Dine-In",
+        "paymentMethod": "Cash",
+        "items": [
+            {
+                "name": "Family Feast Bucket",
+                "quantity": 1,
+                "price": 999
+            }
+        ],
+        "subtotal": 999,
+        "gst": 179.82,
+        "total": 1178.82,
+        "status": "Completed",
+        "createdAt": "2025-09-04 12:38:19",
+        "completedAt": "2025-09-04 16:45:48"
+    },
+    {
+        "id": "JFC513737",
+        "orderNumber": "JFC513737",
+        "customerName": "ssss",
+        "customerPhone": "2222",
+        "orderMode": "Dine-In",
+        "paymentMethod": "Cash",
+        "items": [
+            {
+                "name": "2 Veg Crunch Burgers",
+                "quantity": 1,
+                "price": 299
+            },
+            {
+                "name": "Veg Blaze Burger",
+                "quantity": 1,
+                "price": 249
+            }
+        ],
+        "subtotal": 548,
+        "gst": 98.64,
+        "total": 646.64,
+        "status": "Completed",
+        "createdAt": "2025-09-04 13:21:42",
+        "completedAt": "2025-09-04 13:23:21"
+    },
+    {
+        "id": "JFC501767",
+        "orderNumber": "JFC501767",
+        "customerName": "Suku",
+        "customerPhone": "2565786",
+        "orderMode": "Dine-In",
+        "paymentMethod": "Cash",
+        "items": [
+            {
+                "name": "Wednesday Feast Bucket",
+                "quantity": 1,
+                "price": 599
+            },
+            {
+                "name": "5-pc Drumstick Bucket Meal",
+                "quantity": 1,
+                "price": 699
+            }
+        ],
+        "subtotal": 1298,
+        "gst": 233.64,
+        "total": 1531.6399999999999,
+        "status": "Completed",
+        "createdAt": "2025-09-04 14:41:15",
+        "completedAt": "2025-09-04 16:45:14"
+    },
+    {
+        "id": "JFC415131",
+        "orderNumber": "JFC415131",
+        "customerName": "Polayadi Mon",
+        "customerPhone": "3333333",
+        "orderMode": "Dine-In",
+        "paymentMethod": "Cash",
+        "items": [
+            {
+                "name": "5-pc Drumstick Bucket Meal",
+                "quantity": 1,
+                "price": 699
+            }
+        ],
+        "subtotal": 699,
+        "gst": 125.82,
+        "total": 824.8199999999999,
+        "status": "Completed",
+        "createdAt": "2025-09-04 14:42:27",
+        "completedAt": "2025-09-04 15:57:45"
+    },
+    {
+        "id": "JFC123586",
+        "orderNumber": "JFC123586",
+        "customerName": "paaaaaa",
+        "customerPhone": "333333",
+        "orderMode": "Dine-In",
+        "paymentMethod": "Cash",
+        "items": [
+            {
+                "name": "Family Feast Bucket",
+                "quantity": 1,
+                "price": 999
+            }
+        ],
+        "subtotal": 999,
+        "gst": 179.82,
+        "total": 1178.82,
+        "status": "Completed",
+        "createdAt": "2025-09-04 15:34:14",
+        "completedAt": "2025-09-04 15:57:43"
+    },
+    {
+        "id": "JFC495596",
+        "orderNumber": "JFC495596",
+        "customerName": "Joel Out",
+        "customerPhone": "8258585",
+        "orderMode": "Dine-In",
+        "paymentMethod": "Cash",
+        "items": [
+            {
+                "name": "Family Feast Bucket",
+                "quantity": 1,
+                "price": 999
+            }
+        ],
+        "subtotal": 999,
+        "gst": 179.82,
+        "total": 1178.82,
+        "status": "Completed",
+        "createdAt": "2025-09-04 16:40:48",
+        "completedAt": "2025-09-04 16:45:28"
+    },
+    {
+        "id": "JFC790827",
+        "orderNumber": "JFC790827",
+        "customerName": "kadayadi Mon",
+        "customerPhone": "3664646115",
+        "orderMode": "Takeaway",
+        "paymentMethod": "UPI",
+        "items": [
+            {
+                "name": "Wednesday Feast Bucket",
+                "quantity": 1,
+                "price": 599
+            },
+            {
+                "name": "5-pc Drumstick Bucket Meal",
+                "quantity": 1,
+                "price": 699
+            },
+            {
+                "name": "Veg Blaze Box",
+                "quantity": 1,
+                "price": 349
+            },
+            {
+                "name": "Regular Popcorn Chicken",
+                "quantity": 1,
+                "price": 99
+            },
+            {
+                "name": "Ice Cream Cup",
+                "quantity": 1,
+                "price": 59
+            }
+        ],
+        "subtotal": 1805,
+        "gst": 324.9,
+        "total": 2129.9,
+        "status": "Completed",
+        "createdAt": "2025-09-04 16:44:29",
+        "completedAt": "2025-09-04 16:44:48"
+    },
+    {
+        "id": "JFC948301",
+        "orderNumber": "JFC948301",
+        "customerName": "Arjun prasad",
+        "customerPhone": "946464",
+        "orderMode": "Takeaway",
+        "paymentMethod": "Cash",
+        "items": [
+            {
+                "name": "Family Feast Bucket",
+                "quantity": 2,
+                "price": 999
+            },
+            {
+                "name": "2 Veg Crunch Burgers",
+                "quantity": 1,
+                "price": 299
+            },
+            {
+                "name": "5-pc Drumstick Bucket Meal",
+                "quantity": 1,
+                "price": 699
+            }
+        ],
+        "subtotal": 2996,
+        "gst": 539.28,
+        "total": 3535.2799999999997,
+        "status": "Completed",
+        "createdAt": "2025-09-04 16:56:10",
+        "completedAt": "2025-09-04 16:56:59"
+    },
+    {
+        "id": "JFC481019",
+        "orderNumber": "JFC481019",
+        "customerName": "Babu",
+        "customerPhone": "3333",
+        "orderMode": "Dine-In",
+        "paymentMethod": "Cash",
+        "items": [
+            {
+                "name": "Family Feast Bucket",
+                "quantity": 1,
+                "price": 999
+            },
+            {
+                "name": "2 Chicken Crunch Burgers",
+                "quantity": 1,
+                "price": 399
+            }
+        ],
+        "subtotal": 1398,
+        "gst": 251.64,
+        "total": 1649.6399999999999,
+        "status": "Completed",
+        "createdAt": "2025-09-11 17:51:10",
+        "completedAt": "2025-09-11 17:53:25"
+    },
+    {
+        "id": "JFC133211",
+        "orderNumber": "JFC133211",
+        "customerName": "order",
+        "customerPhone": "5555555",
+        "orderMode": "Dine-In",
+        "paymentMethod": "Cash",
+        "items": [
+            {
+                "name": "5-pc Drumstick Bucket Meal",
+                "quantity": 1,
+                "price": 699
+            },
+            {
+                "name": "Family Feast Bucket",
+                "quantity": 1,
+                "price": 999
+            }
+        ],
+        "subtotal": 1698,
+        "gst": 305.64,
+        "total": 2003.6399999999999,
+        "status": "Completed",
+        "createdAt": "2025-12-18 15:50:12",
+        "completedAt": "2025-12-18 15:50:29"
+    },
+    {
+        "id": "JFC559581",
+        "orderNumber": "JFC559581",
+        "customerName": "order2",
+        "customerPhone": "eeeeeeeee",
+        "orderMode": "Takeaway",
+        "paymentMethod": "Cash",
+        "items": [
+            {
+                "name": "Family Feast Bucket",
+                "quantity": 1,
+                "price": 999
+            },
+            {
+                "name": "Classic Veg Roll",
+                "quantity": 1,
+                "price": 199
+            }
+        ],
+        "subtotal": 1198,
+        "gst": 215.64,
+        "total": 1413.6399999999999,
+        "status": "Completed",
+        "createdAt": "2025-12-18 15:51:06",
+        "completedAt": "2025-12-18 15:51:16"
+    },
+    {
+        "id": "JFC482993",
+        "orderNumber": "JFC482993",
+        "customerName": "Order nn",
+        "customerPhone": "545454545454",
+        "orderMode": "Dine-In",
+        "paymentMethod": "Cash",
+        "items": [
+            {
+                "name": "Family Feast Bucket",
+                "quantity": 1,
+                "price": 999
+            }
+        ],
+        "subtotal": 999,
+        "gst": 179.82,
+        "total": 1178.82,
+        "status": "Pending",
+        "createdAt": "2025-12-18 15:51:43"
+    }
+]

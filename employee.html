@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JFC Employee Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        .fade-out {
+            opacity: 0.6 !important;
+            transform: translateY(20px) scale(0.98);
+            transition: all 0.5s ease-in-out;
+        }
+        .order-card { 
+            transition: all 0.3s ease-in-out; 
+            border: 1px solid #e5e7eb;
+        }
+        .order-card:hover { 
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .dashboard-stat { 
+            min-width: 120px; 
+            transition: transform 0.2s ease-in-out;
+        }
+        .dashboard-stat:hover {
+            transform: translateY(-2px);
+        }
+        .stat-label { letter-spacing: 0.02em; }
+        .divider { border-bottom: 1px solid #e5e7eb; margin: 1.5rem 0; }
+        
+        /* New Visual Enhancements */
+        .urgent-pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+        }
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+        .completed-order {
+            opacity: 0.6;
+            background-color: #f9fafb;
+            border-color: #e5e7eb;
+        }
+        @media (max-width: 768px) {
+            .orders-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 640px) {
+            .order-card { font-size: 0.95rem; }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.75rem;
+            }
+        }
+
+        /* Print styles for receipt */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-receipt, #printable-receipt * {
+                visibility: visible;
+            }
+            #printable-receipt {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 80mm;
+                padding: 10px;
+                font-family: 'Courier New', monospace;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Enhanced Header -->
+    <div class="bg-white shadow-md border-b sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <h1 class="text-2xl font-bold text-orange-600 flex items-center gap-3 tracking-tight">
+                    <i data-lucide="chef-hat" class="w-7 h-7"></i>
+                    JFC Employee Dashboard
+                </h1>
+                <div class="flex items-center gap-4">
+                    <span class="text-sm text-gray-500 hidden sm:block">Live Orders</span>
+                    <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Dashboard Stats -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="stats-grid mb-6">
+            <div class="dashboard-stat bg-white rounded-xl shadow-sm flex flex-col items-center py-5 px-4 border border-orange-100 hover:border-orange-200">
+                <div class="text-orange-400 mb-2"><i data-lucide="list" class="w-7 h-7"></i></div>
+                <div id="statTotal" class="text-2xl font-bold text-gray-900">0</div>
+                <div class="stat-label text-xs text-gray-500 mt-1 uppercase tracking-wide font-medium">Total Orders</div>
+            </div>
+            <div class="dashboard-stat bg-white rounded-xl shadow-sm flex flex-col items-center py-5 px-4 border border-yellow-100 hover:border-yellow-200">
+                <div class="text-yellow-500 mb-2"><i data-lucide="clock" class="w-7 h-7"></i></div>
+                <div id="statPending" class="text-2xl font-bold text-yellow-600">0</div>
+                <div class="stat-label text-xs text-gray-500 mt-1 uppercase tracking-wide font-medium">Pending</div>
+            </div>
+            <div class="dashboard-stat bg-white rounded-xl shadow-sm flex flex-col items-center py-5 px-4 border border-green-100 hover:border-green-200">
+                <div class="text-green-500 mb-2"><i data-lucide="check-circle" class="w-7 h-7"></i></div>
+                <div id="statCompleted" class="text-2xl font-bold text-green-600">0</div>
+                <div class="stat-label text-xs text-gray-500 mt-1 uppercase tracking-wide font-medium">Completed</div>
+            </div>
+            <div class="dashboard-stat bg-white rounded-xl shadow-sm flex flex-col items-center py-5 px-4 border border-blue-100 hover:border-blue-200">
+                <div class="text-blue-500 mb-2"><i data-lucide="indian-rupee" class="w-7 h-7"></i></div>
+                <div id="statSales" class="text-2xl font-bold text-blue-600">₹0</div>
+                <div class="stat-label text-xs text-gray-500 mt-1 uppercase tracking-wide font-medium">Today's Sales</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="divider max-w-7xl mx-auto"></div>
+
+    <!-- Orders Grid (Pending Only) -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl font-semibold text-gray-900 flex items-center gap-2">
+                <i data-lucide="list-ordered" class="w-5 h-5"></i>
+                Pending Orders
+            </h2>
+            <div class="text-sm text-gray-500">
+                Auto-refresh every 5 seconds
+            </div>
+        </div>
+        
+        <div id="ordersGrid" class="orders-grid"></div>
+        <div id="emptyState" class="text-center py-16 hidden">
+            <i data-lucide="check-circle" class="w-16 h-16 text-green-300 mx-auto mb-4"></i>
+            <p class="text-gray-400 text-lg font-medium">No pending orders.</p>
+            <p class="text-gray-300 text-sm mt-1">All orders are completed!</p>
+        </div>
+    </div>
+
+    <!-- Enhanced Order Details Modal -->
+    <div id="orderModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-gray-200">
+            <div class="flex items-center justify-between mb-5">
+                <h2 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                    <i data-lucide="receipt" class="w-6 h-6 text-orange-500"></i>
+                    Order Details
+                </h2>
+                <button id="closeOrderModal" class="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="orderModalContent" class="font-mono text-sm space-y-3"></div>
+        </div>
+    </div>
+    <div id="orderModalBackdrop" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+
+    <!-- Printable Receipt (Hidden until needed) -->
+    <div id="printable-receipt" class="hidden"></div>
+
+    <!-- Enhanced Toast Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-3"></div>
+
+    <!-- Local fallback sound (no 403 error) -->
+    <!-- If you do not have ding.mp3, comment out the next line to avoid 404 error -->
+    <!-- <audio id="ding" src="ding.mp3" preload="auto"></audio> -->
+
+    <script>
+        let orders = [];
+        let lastOrderIds = [];
+        let refreshInterval = null;
+        let completedOrders = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+            document.getElementById('closeOrderModal').addEventListener('click', closeOrderModal);
+            document.getElementById('orderModalBackdrop').addEventListener('click', closeOrderModal);
+            startAutoRefresh();
+        });
+
+        function startAutoRefresh() {
+            fetchOrders();
+            refreshInterval = setInterval(fetchOrders, 5000);
+        }
+
+        function fetchOrders() {
+            fetch('api/orders.php')
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.success) throw new Error('Failed to load orders');
+                    // Play sound if new order
+                    const newIds = data.orders.filter(o => ((o.status || o.Status || '').toLowerCase() === "pending")).map(o => o.order_number || o.orderNumber || o.id);
+                    // Only play sound if ding.mp3 exists
+                    const ding = document.getElementById('ding');
+                    if (ding && lastOrderIds.length && newIds[0] && !lastOrderIds.includes(newIds[0])) {
+                        ding.play();
+                    }
+                    lastOrderIds = newIds;
+                    orders = data.orders;
+                    renderDashboardStats();
+                    renderOrders();
+                })
+                .catch(() => {
+                    showToast('Could not load orders', 'error');
+                });
+        }
+
+        function renderDashboardStats() {
+            const total = orders.length;
+            const pending = orders.filter(o => ((o.status || o.Status || '').toLowerCase() === "pending")).length;
+            const completed = orders.filter(o => ((o.status || o.Status || '').toLowerCase() === "completed")).length;
+            // Today's sales
+            const today = new Date().toISOString().slice(0, 10);
+            const sales = orders.filter(o => {
+                const d = (o.completed_at || o.completedAt || o.created_at || o.createdAt || '').slice(0, 10);
+                return ((o.status || o.Status || '').toLowerCase() === "completed") && d === today;
+            }).reduce((sum, o) => sum + Number(o.total || 0), 0);
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statPending').textContent = pending;
+            document.getElementById('statCompleted').textContent = completed;
+            document.getElementById('statSales').textContent = '₹' + sales.toFixed(2);
+        }
+
+        function renderOrders() {
+            const grid = document.getElementById('ordersGrid');
+            const empty = document.getElementById('emptyState');
+            
+            // Separate pending and completed orders
+            let pendingOrders = orders.filter(o => ((o.status || o.Status || '').toLowerCase() === "pending"));
+            let completedOrders = orders.filter(o => ((o.status || o.Status || '').toLowerCase() === "completed"));
+            
+            // Sort pending orders by creation date (newest first)
+            pendingOrders.sort((a, b) => {
+                const dateA = new Date(a.created_at || a.createdAt || '');
+                const dateB = new Date(b.created_at || b.createdAt || '');
+                return dateB - dateA;
+            });
+
+            // Sort completed orders by completion date (newest first)
+            completedOrders.sort((a, b) => {
+                const dateA = new Date(a.completed_at || a.completedAt || '');
+                const dateB = new Date(b.completed_at || b.completedAt || '');
+                return dateB - dateA;
+            });
+
+            const allOrders = [...pendingOrders, ...completedOrders];
+
+            if (allOrders.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            
+            grid.innerHTML = allOrders.map(order => {
+                const createdAt = order.created_at || order.createdAt || '';
+                const orderNum = order.order_number || order.orderNumber || order.id;
+                const urgent = isUrgent(createdAt, order.status || order.Status);
+                const total = typeof order.total !== "undefined" && order.total !== null ? `₹${order.total}` : "₹0";
+                const payment = order.payment_method || order.paymentMethod || "—";
+                const isCompleted = ((order.status || order.Status || '').toLowerCase() === "completed");
+                
+                return `
+                    <div class="order-card bg-white rounded-2xl shadow-sm p-6 border border-gray-200 flex flex-col gap-4 relative ${isCompleted ? 'completed-order' : ''}" id="order-card-${orderNum}">
+                        ${isCompleted ? `
+                            <div class="absolute top-3 right-3">
+                                <i data-lucide="check-circle" class="w-5 h-5 text-green-500"></i>
+                            </div>
+                        ` : ''}
+                        
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-bold ${isCompleted ? 'text-gray-500' : 'text-orange-600'} text-lg flex items-center gap-2">
+                                <i data-lucide="hash" class="w-5 h-5"></i> #${orderNum}
+                            </span>
+                            <span class="text-xs ${isCompleted ? 'text-gray-400' : 'text-gray-500'} bg-${isCompleted ? 'gray-100' : 'gray-100'} px-2 py-1 rounded-full">${formatTime(createdAt)}</span>
+                        </div>
+                        
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold ${isCompleted ? 'bg-gray-100 text-gray-600 border border-gray-200' : 'bg-orange-100 text-orange-700 border border-orange-200'}">
+                                ${isCompleted ? 'Completed' : 'Pending'}
+                            </span>
+                            ${urgent && !isCompleted ? `<span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700 border border-red-200 urgent-pulse">Urgent</span>` : ''}
+                        </div>
+                        
+                        <div class="mb-2">
+                            <span class="font-semibold ${isCompleted ? 'text-gray-600' : 'text-gray-800'} text-base flex items-center gap-2">
+                                <i data-lucide="user" class="w-4 h-4 ${isCompleted ? 'text-gray-400' : 'text-gray-500'}"></i>${order.customer_name || order.customerName || 'Customer'}
+                            </span>
+                        </div>
+                        
+                        <div>
+                            <ul class="text-sm ${isCompleted ? 'text-gray-500' : 'text-gray-700'} space-y-2">
+                                ${(order.items || []).map(it => `
+                                    <li class="flex justify-between items-center py-1 border-b border-gray-100 last:border-b-0">
+                                        <span class="flex-1">${it.quantity}x ${it.name}</span>
+                                        <span class="text-right ${isCompleted ? 'text-gray-400' : 'text-gray-600'} font-medium">₹${(it.price * it.quantity).toFixed(2)}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                        
+                        <div class="flex justify-between items-center mt-3 border-t pt-3">
+                            <span class="text-xs ${isCompleted ? 'text-gray-400' : 'text-gray-500'} bg-${isCompleted ? 'gray-100' : 'gray-100'} px-2 py-1 rounded-full">${payment}</span>
+                            <span class="font-bold text-xl ${isCompleted ? 'text-gray-500' : 'text-blue-700'}">${total}</span>
+                        </div>
+                        
+                        ${!isCompleted ? `
+                        <div class="flex flex-col gap-3 mt-4">
+                            <button onclick="markCompleted('${orderNum}')" class="btn-action bg-green-500 hover:bg-green-600 text-white px-4 py-3 rounded-lg font-bold text-base flex items-center gap-2 justify-center w-full transition-all duration-200">
+                                <i data-lucide='check' class='w-5 h-5'></i>Mark Completed
+                            </button>
+                            <div class="flex gap-2">
+                                <button onclick="showOrderModal('${orderNum}')" class="btn-action bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-2 rounded-lg font-semibold flex-1 flex items-center gap-2 justify-center border border-gray-200 text-sm transition-colors duration-200">
+                                    <i data-lucide='info' class='w-4 h-4'></i>Details
+                                </button>
+                                <button onclick="printBill('${orderNum}')" class="btn-action bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold flex-1 flex items-center gap-2 justify-center text-sm transition-colors duration-200">
+                                    <i data-lucide='printer' class='w-4 h-4'></i>Print Bill
+                                </button>
+                            </div>
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function isUrgent(createdAt, status) {
+            if ((status || '').toLowerCase() !== "pending" || !createdAt) return false;
+            const created = new Date(createdAt.replace(' ', 'T'));
+            return (Date.now() - created.getTime()) > 15 * 60 * 1000;
+        }
+
+        // Fade out and move to bottom after marking completed
+        window.markCompleted = function(orderNum) {
+            fetch('api/orders.php', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: orderNum, status: "Completed" })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Order marked as completed', 'success');
+                    const card = document.getElementById('order-card-' + orderNum);
+                    if (card) {
+                        // Add fade-out class for animation
+                        card.classList.add('fade-out');
+                        
+                        // Update the order status in our local array
+                        const orderIndex = orders.findIndex(o => (o.order_number || o.orderNumber || o.id) == orderNum);
+                        if (orderIndex !== -1) {
+                            orders[orderIndex].status = "Completed";
+                            orders[orderIndex].completed_at = new Date().toISOString();
+                        }
+                        
+                        // Re-render after animation completes
+                        setTimeout(() => {
+                            renderOrders();
+                        }, 500);
+                    }
+                    // Update stats immediately
+                    fetchOrders();
+                } else {
+                    showToast('Failed to update order', 'error');
+                }
+            });
+        };
+// C:\xampp\php\php.exe -S localhost:8000
+        window.showOrderModal = function(orderNum) {
+            const order = orders.find(o => (o.order_number || o.orderNumber || o.id) == orderNum);
+            if (!order) return;
+            const total = typeof order.total !== "undefined" && order.total !== null ? `₹${order.total}` : "₹0";
+            const payment = order.payment_method || order.paymentMethod || "—";
+            const content = document.getElementById('orderModalContent');
+            content.innerHTML = `
+                <div class="text-center mb-5">
+                    <span class="text-xl font-bold text-orange-600">Jungle Fried Chicken</span>
+                    <div class="text-xs text-gray-400 mt-1">Order Receipt</div>
+                </div>
+                
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                        <span class="font-semibold text-gray-700">Order #</span>
+                        <span class="text-gray-900 font-medium">${orderNum}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                        <span class="font-semibold text-gray-700">Customer</span>
+                        <span class="text-gray-900">${order.customer_name || order.customerName}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                        <span class="font-semibold text-gray-700">Phone</span>
+                        <span class="text-gray-900">${order.customer_phone || order.customerPhone || '-'}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                        <span class="font-semibold text-gray-700">Order Mode</span>
+                        <span class="text-gray-900">${order.order_mode || order.orderMode}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                        <span class="font-semibold text-gray-700">Payment</span>
+                        <span class="text-gray-900">${payment}</span>
+                    </div>
+                </div>
+
+                <div class="my-4 border-b border-gray-200"></div>
+
+                <div class="mb-4">
+                    <div class="font-semibold mb-3 text-gray-700">Items</div>
+                    <ul class="space-y-2">
+                        ${(order.items || []).map(it => `
+                            <li class="flex justify-between items-center py-1">
+                                <span class="text-gray-800">${it.quantity}x ${it.name}</span>
+                                <span class="text-gray-600 font-medium">₹${(it.price * it.quantity).toFixed(2)}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+
+                <div class="my-4 border-b border-gray-200"></div>
+
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center py-1">
+                        <span class="text-gray-700">Subtotal</span>
+                        <span class="text-gray-900">₹${order.subtotal || 0}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1">
+                        <span class="text-gray-700">GST</span>
+                        <span class="text-gray-900">₹${order.gst || 0}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-t border-gray-200 mt-2">
+                        <span class="font-bold text-lg text-gray-900">Total</span>
+                        <span class="font-bold text-lg text-orange-600">${total}</span>
+                    </div>
+                </div>
+
+                <div class="my-4 border-b border-gray-200"></div>
+
+                <div class="flex flex-row justify-between gap-4 text-xs text-gray-500">
+                    <div class="flex-1 flex flex-col items-center">
+                        <span class="font-semibold text-gray-700">Created</span>
+                        <span class="text-gray-600">${formatTime(order.created_at || order.createdAt)}</span>
+                    </div>
+                    ${order.completed_at || order.completedAt ? `
+                    <div class="flex-1 flex flex-col items-center">
+                        <span class="font-semibold text-green-600">Completed</span>
+                        <span class="text-green-600">${formatTime(order.completed_at || order.completedAt)}</span>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+            document.getElementById('orderModal').classList.remove('hidden');
+            document.getElementById('orderModalBackdrop').classList.remove('hidden');
+        };
+
+        function closeOrderModal() {
+            document.getElementById('orderModal').classList.add('hidden');
+            document.getElementById('orderModalBackdrop').classList.add('hidden');
+        }
+
+        window.printBill = function(orderNum) {
+            const order = orders.find(o => (o.order_number || o.orderNumber || o.id) == orderNum);
+            if (!order) return;
+            
+            const receiptContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>JFC Receipt - Order #${orderNum}</title>
+                    <style>
+                        body {
+                            font-family: 'Courier New', monospace;
+                            font-size: 12px;
+                            width: 80mm;
+                            margin: 0;
+                            padding: 10px;
+                            background: white;
+                        }
+                        .receipt-header {
+                            text-align: center;
+                            margin-bottom: 15px;
+                            border-bottom: 1px dashed #000;
+                            padding-bottom: 10px;
+                        }
+                        .receipt-header h1 {
+                            font-size: 16px;
+                            font-weight: bold;
+                            margin: 0;
+                            color: #ea580c;
+                        }
+                        .receipt-header p {
+                            margin: 2px 0;
+                            font-size: 10px;
+                        }
+                        .order-info {
+                            margin-bottom: 10px;
+                            border-bottom: 1px dashed #000;
+                            padding-bottom: 10px;
+                        }
+                        .order-info-row {
+                            display: flex;
+                            justify-content: space-between;
+                            margin: 3px 0;
+                        }
+                        .items-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin: 10px 0;
+                        }
+                        .items-table th {
+                            text-align: left;
+                            border-bottom: 1px solid #000;
+                            padding: 5px 0;
+                            font-weight: bold;
+                        }
+                        .items-table td {
+                            padding: 3px 0;
+                            border-bottom: 1px dotted #ccc;
+                        }
+                        .items-table .item-name {
+                            width: 60%;
+                        }
+                        .items-table .item-price {
+                            text-align: right;
+                            width: 40%;
+                        }
+                        .totals {
+                            margin-top: 15px;
+                            border-top: 1px dashed #000;
+                            padding-top: 10px;
+                        }
+                        .total-row {
+                            display: flex;
+                            justify-content: space-between;
+                            margin: 5px 0;
+                        }
+                        .grand-total {
+                            font-weight: bold;
+                            font-size: 14px;
+                            border-top: 2px solid #000;
+                            padding-top: 5px;
+                            margin-top: 5px;
+                        }
+                        .footer {
+                            text-align: center;
+                            margin-top: 20px;
+                            font-size: 10px;
+                            color: #666;
+                            border-top: 1px dashed #000;
+                            padding-top: 10px;
+                        }
+                        .thank-you {
+                            font-weight: bold;
+                            margin: 10px 0;
+                            color: #ea580c;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="receipt-header">
+                        <h1>JUNGLE FRIED CHICKEN</h1>
+                        <p>Near Neyyatinkara Gopan House</p>
+                        <p>Phone: +91-9497413574</p>
+                        <p>www.junglefriedchicken.com</p>
+                    </div>
+                    <div class="order-info">
+                        <div class="order-info-row">
+                            <span>Order #:</span>
+                            <span><strong>${orderNum}</strong></span>
+                        </div>
+                        <div class="order-info-row">
+                            <span>Date:</span>
+                            <span>${new Date().toLocaleDateString()}</span>
+                        </div>
+                        <div class="order-info-row">
+                            <span>Time:</span>
+                            <span>${new Date().toLocaleTimeString()}</span>
+                        </div>
+                        <div class="order-info-row">
+                            <span>Customer:</span>
+                            <span>${order.customer_name || order.customerName || 'Walk-in Customer'}</span>
+                        </div>
+                        <div class="order-info-row">
+                            <span>Order Type:</span>
+                            <span>${order.order_mode || order.orderMode || 'Dine-in'}</span>
+                        </div>
+                        <div class="order-info-row">
+                            <span>Payment:</span>
+                            <span>${order.payment_method || order.paymentMethod || 'Cash'}</span>
+                        </div>
+                    </div>
+
+                    <table class="items-table">
+                        <thead>
+                            <tr>
+                                <th class="item-name">ITEM</th>
+                                <th class="item-price">AMOUNT</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${(order.items || []).map(item => `
+                                <tr>
+                                    <td class="item-name">${item.quantity}x ${item.name}</td>
+                                    <td class="item-price">₹${(item.price * item.quantity).toFixed(2)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+
+                    <div class="totals">
+                        <div class="total-row">
+                            <span>Subtotal:</span>
+                            <span>₹${order.subtotal || 0}</span>
+                        </div>
+                        <div class="total-row">
+                            <span>GST (18%):</span>
+                            <span>₹${order.gst || 0}</span>
+                        </div>
+                        <div class="total-row grand-total">
+                            <span>TOTAL:</span>
+                            <span>₹${order.total || 0}</span>
+                        </div>
+                    </div>
+
+                    <div class="footer">
+                        <div class="thank-you">THANK YOU FOR YOUR ORDER!</div>
+                        <p>Please visit us again</p>
+                        <p>** This is a computer generated bill **</p>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            // Open print window
+            const printWindow = window.open('', '_blank', 'width=800,height=600');
+            printWindow.document.write(receiptContent);
+            printWindow.document.close();
+            
+            // Wait for content to load and trigger print
+            printWindow.onload = function() {
+                setTimeout(() => {
+                    printWindow.print();
+                    // printWindow.close(); // Uncomment to auto-close after print
+                }, 250);
+            };
+        };
+
+        function formatTime(ts) {
+            if (!ts) return '';
+            const d = new Date(ts.replace(' ', 'T'));
+            return d.toLocaleString();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-blue-500'
+            };
+            const icons = {
+                success: 'check-circle',
+                error: 'alert-circle',
+                info: 'info'
+            };
+            
+            toast.className = `${colors[type]} text-white px-4 py-3 rounded-lg shadow-lg transform transition-all duration-300 translate-x-full flex items-center gap-2`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type]}" class="w-5 h-5"></i>
+                <span class="font-medium">${message}</span>
+            `;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+            }, 100);
+            
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+                setTimeout(() => {
+                    container.removeChild(toast);
+                }, 300);
+            }, 4000);
+            
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>

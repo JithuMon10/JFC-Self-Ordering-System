@@ -1,0 +1,23 @@
+RewriteEngine On
+
+# IMPORTANT: Set this to your subfolder path. If the app is at
+# http://localhost/JoelFriedChicken, keep as below. If you move it,
+# update accordingly (e.g., /, /projects/jfc/, etc.).
+RewriteBase /JoelFriedChicken/
+
+# Serve existing files/directories directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Route everything else to index.php with ?url=
+RewriteRule ^(.+)$ index.php?url=$1 [QSA,L]
+
+# Basic hardening: block sensitive files
+<FilesMatch "\.(env|ini|sql|bak|config|log)$">
+  Require all denied
+</FilesMatch>
+
+
+
+
